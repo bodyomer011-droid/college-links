@@ -42,11 +42,11 @@
         body {
             display: flex;
             height: 100vh;
-            height: 100dvh; /* أدق على متصفحات الجوال */
+            height: 100dvh;
             overflow: hidden;
             background: var(--bg-dark);
             color: var(--text-main);
-            direction: ltr; /* القائمة يسار والمحتوى يمين */
+            direction: ltr;
             position: relative;
         }
 
@@ -671,7 +671,7 @@ if ('serviceWorker' in navigator) {
 setTimeout(() => { document.getElementById('loaderOverlay').classList.add('hidden'); }, 1500);
 
 /* إعدادات الاتصال الموحّدة */
-const API_URL = 'https://script.google.com/macros/s/AKfycbwqJoTMA29cOMaDdIeLiX6EO8i6IXdUCf8ltV4CbKBOEAN0xMVqxCqRtSoi68Q8TXYS/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbxJTS6-8pygobnugNTGgNsiQ2P1vJSO3Qasx4GhGTkrmgn_B8QbDO5CfCfzn3I3qnEH/exec';
 
 let adminToken = sessionStorage.getItem('admin_token') || '';
 let userRole = sessionStorage.getItem('user_role') || 'guest';
@@ -741,6 +741,28 @@ function detectCategory(url = ''){
   if (u.includes('t.me')) return { category: 'telegram', icon: '✈️' };
   if (u.includes('drive.google.com') || u.includes('docs.google.com')) return { category: 'google', icon: '📁' };
   return { category: 'system', icon: '🔗' };
+}
+
+/* JSONP fallback ضد أخطاء CORS في GET */
+function fetchJsonp(url) {
+  return new Promise((resolve, reject) => {
+    const cbName = '__cb_' + Date.now() + '_' + Math.floor(Math.random() * 1e6);
+    const script = document.createElement('script');
+    const timer = setTimeout(() => { cleanup(); reject(new Error('JSONP timeout')); }, 10000);
+    function cleanup() { clearTimeout(timer); delete window[cbName]; script.remove(); }
+    window[cbName] = (data) => { cleanup(); resolve(data); };
+    script.onerror = () => { cleanup(); reject(new Error('JSONP error')); };
+    script.src = url + (url.includes('?') ? '&' : '?') + 'callback=' + cbName;
+    document.body.appendChild(script);
+  });
+}
+
+async function fetchApiGet(action) {
+  try {
+    const res = await fetch(`${API_URL}?action=${encodeURIComponent(action)}`, { cache: 'no-store' });
+    if (res.ok) return await res.json();
+  } catch (_) {}
+  return await fetchJsonp(`${API_URL}?action=${encodeURIComponent(action)}`);
 }
 
 /* 1) مصادر السيارات الهجين */
@@ -1097,9 +1119,7 @@ async function loadAllData(){
   updateSyncBadge('loading');
   const grid = document.getElementById('resGrid');
   try{
-    const res = await fetch(API_URL + '?action=all');
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const data = await res.json();
+    const data = await fetchApiGet('all');
 
     resAllData = (data.links || []).map(item => {
       const meta = detectCategory(item.link);
