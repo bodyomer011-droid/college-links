@@ -10,6 +10,7 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
         :root {
+            /* ===== لوحة ألوان موحّدة: هوية بوابة قسم السيارات ===== */
             --bg-dark: #0a0a0a;
             --card-bg: rgba(20, 20, 20, 0.85);
             --card-hover: rgba(30, 30, 30, 0.95);
@@ -18,11 +19,11 @@
             --border-color: rgba(255, 255, 255, 0.08);
             --border-hover: rgba(255, 215, 0, 0.4);
 
-            --primary: #E30613;
+            --primary: #E30613;        /* أحمر BMW */
             --primary-dark: #5c0308;
             --primary-tint: rgba(227, 6, 19, 0.15);
 
-            --accent: #FFD700;
+            --accent: #FFD700;         /* ذهبي Pirelli */
             --accent-tint: rgba(255, 215, 0, 0.15);
 
             --success: #25D366;
@@ -41,11 +42,11 @@
         body {
             display: flex;
             height: 100vh;
-            height: 100dvh;
+            height: 100dvh; /* أدق على متصفحات الجوال */
             overflow: hidden;
             background: var(--bg-dark);
             color: var(--text-main);
-            direction: ltr;
+            direction: ltr; /* القائمة يسار والمحتوى يمين */
             position: relative;
         }
 
@@ -202,7 +203,7 @@
         .view.active { display: block; }
 
         /* ===================== Header Styles ===================== */
-        .header { text-align: center; margin-bottom: clamp(1.75rem, 5vw, 3rem); position: relative; }
+        .header { text-align: center; margin-bottom: clamp(1.75rem, 5vw, 3rem); animation: fadeInDown 0.8s ease-out; position: relative; }
         .header-badge {
             display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.4rem 1.2rem;
             background: rgba(227, 6, 19, 0.15); border: 1px solid rgba(227, 6, 19, 0.3);
@@ -316,12 +317,12 @@
             padding: 16px 20px; border-bottom: 1px solid var(--border-color); background: rgba(0, 0, 0, 0.3);
         }
         .sched-login { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-        .sched-login input {
+        .sched-login input, .field-input {
             padding: 9px 14px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-color); border-radius: 8px;
-            color: var(--text-main); text-align: center; font-weight: 700; outline: none; font-family: 'Cairo', sans-serif;
+            color: var(--text-main); font-weight: 700; outline: none; font-family: 'Cairo', sans-serif;
             min-width: 0; flex: 1 1 120px;
         }
-        .sched-login input:focus { border-color: var(--primary); }
+        .sched-login input:focus, .field-input:focus { border-color: var(--primary); }
 
         .btn {
             padding: 9px 16px; border: none; border-radius: 8px; font-weight: 700; font-size: 0.86rem;
@@ -475,8 +476,12 @@
     <a class="nav-item" data-view="schedule" onclick="switchView('schedule', this, 'جدول المحاضرات', 'نظام إدارة المحاضرات والتعديل الفوري')">
       <i class="fas fa-calendar-alt"></i><span>جدول المحاضرات</span>
     </a>
+    <a class="nav-item" data-view="announcements" onclick="switchView('announcements', this, 'التنبيهات والإعلانات', 'تسليمات ومواعيد مهمة للدفعة')">
+      <i class="fas fa-bullhorn"></i><span>التنبيهات والإعلانات</span>
+    </a>
   </nav>
 
+  <!-- روابط هامة (تفتح خارجياً) -->
   <div class="menu-label">روابط هامة (تفتح خارجياً)</div>
   <nav class="nav-menu grow">
     <a class="nav-item" href="https://script.google.com/macros/s/AKfycbypvhxMQT2utBaX8zps4kEL9ilQXO0aGC4EkcBfusTjBguK_Ui_1RydJRfK6S6lfGYqJQ/exec" target="_blank" rel="noopener">
@@ -511,14 +516,14 @@
       </div>
     </div>
     <div class="topbar-actions">
-      <span class="status-badge live"><i class="fas fa-circle"></i> متصل</span>
+      <span class="status-badge live" id="roleBadge"><i class="fas fa-circle"></i> زائر</span>
       <span class="status-badge"><i class="fas fa-check-circle" style="color:var(--success);"></i> النظام يعمل</span>
     </div>
   </header>
 
   <main class="main-area">
 
-    <!-- ===== Home ===== -->
+    <!-- ===== Home (Resources - Default View) ===== -->
     <div class="view active" id="view-home">
       <div class="container">
         <header class="header">
@@ -577,11 +582,11 @@
             <span class="sched-status locked" id="statusBadge"><i class="fas fa-lock"></i> وضع القراءة فقط</span>
             <span class="sync-badge" id="syncBadge">🔄 جاري التحميل...</span>
             <div class="sched-login" id="loginSection">
-              <button class="btn btn-primary" onclick="unlockAdmin()"><i class="fas fa-key"></i> دخول المدير</button>
+              <button class="btn btn-primary" onclick="unlockAdmin()"><i class="fas fa-key"></i> دخول (أدمن / ليدر)</button>
               <input type="password" id="passCode" placeholder="الرمز السري" inputmode="numeric">
             </div>
             <div id="adminControls" style="display:none;gap:10px;">
-              <button class="btn btn-success" onclick="saveToSheet()"><i class="fas fa-cloud-upload-alt"></i> حفظ في الشيت</button>
+              <button class="btn btn-success" id="saveSchedBtn" onclick="saveToSheet()"><i class="fas fa-cloud-upload-alt"></i> حفظ في الشيت</button>
               <button class="btn btn-danger" onclick="lockAdmin()"><i class="fas fa-lock"></i> خروج</button>
             </div>
           </div>
@@ -594,6 +599,37 @@
             </div>
           </div>
         </div>
+      </div>
+    </div>
+
+    <!-- ===== Announcements ===== -->
+    <div class="view" id="view-announcements">
+      <div class="container">
+        <header class="header" style="margin-bottom: 2rem;">
+            <div class="header-badge"><span class="pulse"></span>متابعة الدفعة</div>
+            <h1>📢 التنبيهات والإعلانات الهامة</h1>
+            <p>تسليمات، كويزات، وتنبيهات يحدّثها ليدر الدفعة والأدمن</p>
+            <div class="header-divider"></div>
+        </header>
+
+        <div class="sched-panel" id="annManagerPanel" style="display:none; padding: 18px; margin-bottom: 20px;">
+          <div style="display:grid; gap:10px;">
+            <strong style="color:var(--accent);">إضافة إعلان / تسليم جديد</strong>
+            <input class="field-input" id="annTitle" placeholder="العنوان (مثال: تسليم تقرير الطاقات المتجددة)">
+            <input class="field-input" id="annDate" type="date">
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <select id="annType"><option value="تسليم">تسليم</option><option value="كويز">كويز</option><option value="تنبيه">تنبيه</option></select>
+              <select id="annPriority"><option value="عادي">عادي</option><option value="عاجل">عاجل</option></select>
+            </div>
+            <textarea class="field-input" id="annDetails" rows="3" placeholder="تفاصيل التسليم أو التعليمات..."></textarea>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button class="btn btn-primary" onclick="addAnnouncementLocal()">إضافة للقائمة</button>
+              <button class="btn btn-success" onclick="saveAnnouncementsToSheet()">حفظ الإعلانات في الشيت</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid" id="announcementsGrid"></div>
       </div>
     </div>
 
@@ -611,11 +647,13 @@ if ('serviceWorker' in navigator) {
 /* إخفاء شاشة التحميل الأولية */
 setTimeout(() => { document.getElementById('loaderOverlay').classList.add('hidden'); }, 1500);
 
-/* رابط الـ API الموحّد (مربوط بـ Code.gs الآمن مع كاش وصلاحيات) */
+/* إعدادات الاتصال الموحّدة */
 const API_URL = 'https://script.google.com/macros/s/AKfycbxJTS6-8pygobnugNTGgNsiQ2P1vJSO3Qasx4GhGTkrmgn_B8QbDO5CfCfzn3I3qnEH/exec';
 
 let adminToken = sessionStorage.getItem('admin_token') || '';
+let userRole = sessionStorage.getItem('user_role') || 'guest';
 let isEditMode = false;
+let announcementsData = [];
 
 /* فتح/إغلاق القائمة الجانبية على الجوال */
 function toggleSidebar(){
@@ -647,11 +685,11 @@ function showNotification(msg, type){
   setTimeout(() => n.classList.remove('show'), 3000);
 }
 
-/* 1) مصادر السيارات الهجين */
-let resAllData = [];
-let resActiveFilter = 'all';
+function escapeHTML(str){
+  return String(str ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
 
-function detectCategory(url = '') {
+function detectCategory(url = ''){
   const u = String(url).toLowerCase();
   if (u.includes('whatsapp.com')) return { category: 'whatsapp', icon: '💬' };
   if (u.includes('t.me')) return { category: 'telegram', icon: '✈️' };
@@ -659,55 +697,11 @@ function detectCategory(url = '') {
   return { category: 'system', icon: '🔗' };
 }
 
-async function loadAllData(){
-  updateSyncBadge('loading');
-  const grid = document.getElementById('resGrid');
-  try{
-    const res = await fetch(API_URL + '?action=all');
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const data = await res.json();
-
-    // المصادر والروابط
-    resAllData = (data.links || []).map(item => {
-      const meta = detectCategory(item.link);
-      return {
-        name: item.name,
-        link: item.link,
-        category: item.category || meta.category,
-        icon: item.icon || meta.icon
-      };
-    });
-    renderResources();
-
-    // جدول المحاضرات
-    scheduleData.forEach(d => d.sessions = []);
-    (data.schedule || []).forEach(r => {
-      const found = scheduleData.find(d => d.day === r.day);
-      if (found) {
-        found.sessions.push({
-          time: r.time || '',
-          subject: r.subject || '',
-          type: r.type || 'محاضرة',
-          place: r.place || '',
-          status: r.status || 'لم تبدأ'
-        });
-      }
-    });
-    renderTable();
-    updateSyncBadge('success');
-  }catch(err){
-    console.error(err);
-    grid.innerHTML = '<div style="grid-column: 1/-1; text-align:center; color: var(--primary);">❌ حدث خطأ أثناء تحميل البيانات. تأكد من الرابط والصلاحيات.</div>';
-    updateSyncBadge('error');
-    document.getElementById('tableBody').innerHTML = '<tr><td colspan="5" style="color:var(--danger); padding:20px;">خطأ في جلب البيانات من الخادم. تأكد من الاتصال بالإنترنت.</td></tr>';
-  }
-}
+/* 1) مصادر السيارات الهجين */
+let resAllData = [];
+let resActiveFilter = 'all';
 
 const RES_LABELS = {whatsapp:'واتساب', telegram:'تليجرام', google:'جوجل', system:'نظام'};
-
-function escapeHTML(str){
-  return String(str ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
 
 function resCardHTML({link, category, icon, name, label}){
   const safeName = escapeHTML(name);
@@ -917,9 +911,146 @@ function updateTypeLocally(e){
   scheduleData[d].sessions[s].type = e.target.value;
 }
 
-/* حفظ الجدول بتوكن الأدمن عبر السيرفر */
+/* 3) التنبيهات والإعلانات */
+function renderAnnouncements(){
+  const grid = document.getElementById('announcementsGrid');
+  if (!grid) return;
+  const canManageAnn = !!adminToken && (userRole === 'admin' || userRole === 'leader');
+  if (!announcementsData.length) {
+    grid.innerHTML = '<div class="loading-state" style="color:var(--text-muted);">لا توجد تنبيهات أو إعلانات حالياً</div>';
+    return;
+  }
+  grid.innerHTML = announcementsData.map((a, idx) => `
+    <div class="card system">
+      <div class="card-top">
+        <div class="icon">${a.priority === 'عاجل' ? '🚨' : '📌'}</div>
+        <div>
+          <h3>${escapeHTML(a.title)}</h3>
+          <small style="color:var(--text-muted);">${escapeHTML(a.type)} • ${escapeHTML(a.date)} • ${escapeHTML(a.author)}</small>
+        </div>
+      </div>
+      <p style="color:var(--text-main);font-size:.92rem;line-height:1.6;">${escapeHTML(a.details)}</p>
+      ${canManageAnn ? `<button class="btn-delete" onclick="deleteAnnouncement(${idx})">حذف الإعلان</button>` : ''}
+    </div>
+  `).join('');
+}
+
+function addAnnouncementLocal(){
+  const title = document.getElementById('annTitle').value.trim();
+  const details = document.getElementById('annDetails').value.trim();
+  if (!title || !details) return showNotification('اكتب العنوان والتفاصيل', 'error');
+  announcementsData.unshift({
+    title,
+    details,
+    type: document.getElementById('annType').value,
+    date: document.getElementById('annDate').value,
+    priority: document.getElementById('annPriority').value,
+    author: userRole === 'admin' ? 'الأدمن' : 'ليدر الدفعة'
+  });
+  document.getElementById('annTitle').value = '';
+  document.getElementById('annDetails').value = '';
+  renderAnnouncements();
+  showNotification('تمت الإضافة محلياً، اضغط حفظ في الشيت', 'success');
+}
+
+function deleteAnnouncement(idx){
+  announcementsData.splice(idx, 1);
+  renderAnnouncements();
+}
+
+async function saveAnnouncementsToSheet(){
+  if (!adminToken) return showNotification('سجّل دخولك أولاً', 'error');
+  try {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'save_announcements', token: adminToken, rows: announcementsData })
+    });
+    const data = await res.json();
+    showNotification(data.ok ? 'تم حفظ الإعلانات في الشيت ✅' : (data.error || 'فشل الحفظ'), data.ok ? 'success' : 'error');
+  } catch (err) {
+    showNotification('فشل حفظ الإعلانات', 'error');
+  }
+}
+
+/* الصلاحيات والتحميل الموحّد */
+function applyRoleUI(){
+  const loggedIn = !!adminToken && (userRole === 'admin' || userRole === 'leader');
+  const canEditSchedule = !!adminToken && userRole === 'admin';
+  const canManageAnn = loggedIn;
+
+  isEditMode = canEditSchedule;
+  document.getElementById('loginSection').style.display = loggedIn ? 'none' : 'flex';
+  document.getElementById('adminControls').style.display = loggedIn ? 'flex' : 'none';
+  document.getElementById('saveSchedBtn').style.display = canEditSchedule ? 'inline-flex' : 'none';
+  document.getElementById('annManagerPanel').style.display = canManageAnn ? 'block' : 'none';
+
+  const roleLabels = { guest: 'زائر', leader: 'ليدر الدفعة', admin: 'أدمن' };
+  document.getElementById('roleBadge').innerHTML = `<i class="fas fa-circle"></i> ${roleLabels[userRole] || 'زائر'}`;
+
+  const badge = document.getElementById('statusBadge');
+  if (canEditSchedule) {
+    badge.className = 'sched-status unlocked';
+    badge.innerHTML = '<i class="fas fa-pen"></i> وضع التعديل (أدمن)';
+  } else if (userRole === 'leader' && loggedIn) {
+    badge.className = 'sched-status unlocked';
+    badge.innerHTML = '<i class="fas fa-bullhorn"></i> ليدر الدفعة (إعلانات فقط)';
+  } else {
+    badge.className = 'sched-status locked';
+    badge.innerHTML = '<i class="fas fa-lock"></i> وضع القراءة فقط';
+  }
+
+  renderTable();
+  renderAnnouncements();
+}
+
+async function loadAllData(){
+  updateSyncBadge('loading');
+  const grid = document.getElementById('resGrid');
+  try{
+    const res = await fetch(API_URL + '?action=all');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+
+    resAllData = (data.links || []).map(item => {
+      const meta = detectCategory(item.link);
+      return {
+        name: item.name,
+        link: item.link,
+        category: item.category || meta.category,
+        icon: item.icon || meta.icon
+      };
+    });
+    renderResources();
+
+    announcementsData = Array.isArray(data.announcements) ? data.announcements : [];
+
+    scheduleData.forEach(d => d.sessions = []);
+    (data.schedule || []).forEach(r => {
+      const found = scheduleData.find(d => d.day === r.day);
+      if (found) {
+        found.sessions.push({
+          time: r.time || '',
+          subject: r.subject || '',
+          type: r.type || 'محاضرة',
+          place: r.place || '',
+          status: r.status || 'لم تبدأ'
+        });
+      }
+    });
+
+    applyRoleUI();
+    updateSyncBadge('success');
+  }catch(err){
+    console.error(err);
+    grid.innerHTML = '<div style="grid-column: 1/-1; text-align:center; color: var(--primary);">❌ حدث خطأ أثناء تحميل البيانات. تأكد من الرابط والصلاحيات.</div>';
+    updateSyncBadge('error');
+    document.getElementById('tableBody').innerHTML = '<tr><td colspan="5" style="color:var(--danger); padding:20px;">خطأ في جلب البيانات من الخادم. تأكد من الاتصال بالإنترنت.</td></tr>';
+  }
+}
+
 async function saveToSheet(){
-  if (!adminToken) return showNotification('يجب تسجيل دخول المدير أولاً', 'error');
+  if (!adminToken || userRole !== 'admin') return showNotification('حفظ الجدول متاح للأدمن فقط', 'error');
   updateSyncBadge('loading');
   try{
     const flatRows = [];
@@ -949,7 +1080,6 @@ async function saveToSheet(){
   }
 }
 
-/* التحقق من الأدمن عبر السيرفر (بدون باسوورد في HTML) */
 async function unlockAdmin(){
   const pin = document.getElementById('passCode').value.trim();
   if (!pin) return showNotification('اكتب الرمز السري', 'error');
@@ -963,16 +1093,12 @@ async function unlockAdmin(){
     const data = await res.json();
     if (data.ok && data.token) {
       adminToken = data.token;
+      userRole = data.role || 'admin';
       sessionStorage.setItem('admin_token', adminToken);
-      isEditMode = true;
-      document.getElementById('loginSection').style.display = 'none';
-      document.getElementById('adminControls').style.display = 'flex';
-      const badge = document.getElementById('statusBadge');
-      badge.className = 'sched-status unlocked';
-      badge.innerHTML = '<i class="fas fa-pen"></i> وضع التعديل (نشط)';
+      sessionStorage.setItem('user_role', userRole);
       document.getElementById('passCode').value = '';
-      renderTable();
-      showNotification('تم تفعيل وضع التعديل (إضافة ومسح)', 'success');
+      applyRoleUI();
+      showNotification(userRole === 'admin' ? 'تم تفعيل وضع التعديل (أدمن) ✅' : 'تم دخول ليدر الدفعة (إعلانات فقط) ✅', 'success');
     } else {
       showNotification(data.error || 'الرمز السري غير صحيح', 'error');
     }
@@ -984,13 +1110,11 @@ async function unlockAdmin(){
 function lockAdmin(){
   isEditMode = false;
   adminToken = '';
+  userRole = 'guest';
   sessionStorage.removeItem('admin_token');
-  document.getElementById('loginSection').style.display = 'flex';
-  document.getElementById('adminControls').style.display = 'none';
-  const badge = document.getElementById('statusBadge');
-  badge.className = 'sched-status locked';
-  badge.innerHTML = '<i class="fas fa-lock"></i> وضع القراءة فقط';
+  sessionStorage.removeItem('user_role');
   document.getElementById('passCode').value = '';
+  applyRoleUI();
   loadAllData();
 }
 
