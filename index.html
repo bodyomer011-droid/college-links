@@ -2,13 +2,14 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#E30613">
+    <link rel="manifest" href="./manifest.json">
     <title>لوحة تحكم طالب تكنولوجيا السيارات الهجين | جامعة العاصمة</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
         :root {
-            /* ===== لوحة ألوان موحّدة: هوية بوابة قسم السيارات ===== */
             --bg-dark: #0a0a0a;
             --card-bg: rgba(20, 20, 20, 0.85);
             --card-hover: rgba(30, 30, 30, 0.95);
@@ -17,11 +18,11 @@
             --border-color: rgba(255, 255, 255, 0.08);
             --border-hover: rgba(255, 215, 0, 0.4);
 
-            --primary: #E30613;        /* أحمر BMW */
+            --primary: #E30613;
             --primary-dark: #5c0308;
             --primary-tint: rgba(227, 6, 19, 0.15);
 
-            --accent: #FFD700;         /* ذهبي Pirelli */
+            --accent: #FFD700;
             --accent-tint: rgba(255, 215, 0, 0.15);
 
             --success: #25D366;
@@ -33,18 +34,18 @@
             --topbar-height: 70px;
         }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
 
         html, body { max-width: 100%; overflow-x: hidden; }
 
         body {
             display: flex;
             height: 100vh;
-            height: 100dvh; /* أدق على متصفحات الجوال */
+            height: 100dvh;
             overflow: hidden;
             background: var(--bg-dark);
             color: var(--text-main);
-            direction: ltr; /* القائمة يسار والمحتوى يمين */
+            direction: ltr;
             position: relative;
         }
 
@@ -201,7 +202,7 @@
         .view.active { display: block; }
 
         /* ===================== Header Styles ===================== */
-        .header { text-align: center; margin-bottom: clamp(1.75rem, 5vw, 3rem); animation: fadeInDown 0.8s ease-out; position: relative; }
+        .header { text-align: center; margin-bottom: clamp(1.75rem, 5vw, 3rem); position: relative; }
         .header-badge {
             display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.4rem 1.2rem;
             background: rgba(227, 6, 19, 0.15); border: 1px solid rgba(227, 6, 19, 0.3);
@@ -404,14 +405,12 @@
         }
         .sidebar-overlay.show { display: block; }
 
-        /* ===================== لوحي / جوال كبير ===================== */
         @media (max-width: 900px) {
             .sidebar { position: fixed; top: 0; bottom: 0; right: 0; transform: translateX(100%); transition: 0.3s; }
             .sidebar.open { transform: translateX(0); }
             .menu-toggle { display: flex !important; }
         }
 
-        /* ===================== جوال صغير ===================== */
         @media (max-width: 480px) {
             .topbar { height: 60px; padding: 0 12px; }
             .page-title span { display: none; }
@@ -478,7 +477,6 @@
     </a>
   </nav>
 
-  <!-- روابط هامة (تفتح خارجياً) — تظهر أسفل جدول المحاضرات مباشرةً -->
   <div class="menu-label">روابط هامة (تفتح خارجياً)</div>
   <nav class="nav-menu grow">
     <a class="nav-item" href="https://script.google.com/macros/s/AKfycbypvhxMQT2utBaX8zps4kEL9ilQXO0aGC4EkcBfusTjBguK_Ui_1RydJRfK6S6lfGYqJQ/exec" target="_blank" rel="noopener">
@@ -520,7 +518,7 @@
 
   <main class="main-area">
 
-    <!-- ===== Home (Resources - Default View) ===== -->
+    <!-- ===== Home ===== -->
     <div class="view active" id="view-home">
       <div class="container">
         <header class="header">
@@ -603,14 +601,21 @@
 </div>
 
 <script>
+/* تسجيل Service Worker لتحويله إلى PWA */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
 /* إخفاء شاشة التحميل الأولية */
 setTimeout(() => { document.getElementById('loaderOverlay').classList.add('hidden'); }, 1500);
 
-/* إعدادات الاتصال */
-const RES_SCRIPT_URL    = 'https://script.google.com/macros/s/AKfycbzqN4YNdhgO3BXzS2Tm1Gv9HMrAxfuKK6Jg7uYVQjHU4CTJGJ-lcVxJXPmEBjyuzoGB/exec';
-const SHEET_ID          = '1UPuMmJqmX5ffPye3LA6DgJKTR435HgrCKrbsOenP-_0';
-const SHEET_CSV_BASE    = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=0`;
-const SCHED_APP_SCRIPT  = 'https://script.google.com/macros/s/AKfycbwqJoTMA29cOMaDdIeLiX6EO8i6IXdUCf8ltV4CbKBOEAN0xMVqxCqRtSoi68Q8TXYS/exec';
+/* رابط الـ API الموحّد (مربوط بـ Code.gs الآمن مع كاش وصلاحيات) */
+const API_URL = 'https://script.google.com/macros/s/AKfycbxJTS6-8pygobnugNTGgNsiQ2P1vJSO3Qasx4GhGTkrmgn_B8QbDO5CfCfzn3I3qnEH/exec';
+
+let adminToken = sessionStorage.getItem('admin_token') || '';
+let isEditMode = false;
 
 /* فتح/إغلاق القائمة الجانبية على الجوال */
 function toggleSidebar(){
@@ -646,17 +651,55 @@ function showNotification(msg, type){
 let resAllData = [];
 let resActiveFilter = 'all';
 
-async function loadResources(){
+function detectCategory(url = '') {
+  const u = String(url).toLowerCase();
+  if (u.includes('whatsapp.com')) return { category: 'whatsapp', icon: '💬' };
+  if (u.includes('t.me')) return { category: 'telegram', icon: '✈️' };
+  if (u.includes('drive.google.com') || u.includes('docs.google.com')) return { category: 'google', icon: '📁' };
+  return { category: 'system', icon: '🔗' };
+}
+
+async function loadAllData(){
+  updateSyncBadge('loading');
   const grid = document.getElementById('resGrid');
   try{
-    const res = await fetch(RES_SCRIPT_URL);
+    const res = await fetch(API_URL + '?action=all');
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
-    resAllData = Array.isArray(data) ? data : [];
+
+    // المصادر والروابط
+    resAllData = (data.links || []).map(item => {
+      const meta = detectCategory(item.link);
+      return {
+        name: item.name,
+        link: item.link,
+        category: item.category || meta.category,
+        icon: item.icon || meta.icon
+      };
+    });
     renderResources();
+
+    // جدول المحاضرات
+    scheduleData.forEach(d => d.sessions = []);
+    (data.schedule || []).forEach(r => {
+      const found = scheduleData.find(d => d.day === r.day);
+      if (found) {
+        found.sessions.push({
+          time: r.time || '',
+          subject: r.subject || '',
+          type: r.type || 'محاضرة',
+          place: r.place || '',
+          status: r.status || 'لم تبدأ'
+        });
+      }
+    });
+    renderTable();
+    updateSyncBadge('success');
   }catch(err){
     console.error(err);
     grid.innerHTML = '<div style="grid-column: 1/-1; text-align:center; color: var(--primary);">❌ حدث خطأ أثناء تحميل البيانات. تأكد من الرابط والصلاحيات.</div>';
+    updateSyncBadge('error');
+    document.getElementById('tableBody').innerHTML = '<tr><td colspan="5" style="color:var(--danger); padding:20px;">خطأ في جلب البيانات من الخادم. تأكد من الاتصال بالإنترنت.</td></tr>';
   }
 }
 
@@ -728,64 +771,6 @@ let scheduleData = [
   {day:'الجمعة', sessions:[]}, {day:'السبت', sessions:[]}, {day:'الأحد', sessions:[]},
   {day:'الإثنين', sessions:[]}, {day:'الثلاثاء', sessions:[]}, {day:'الأربعاء', sessions:[]}, {day:'الخميس', sessions:[]}
 ];
-let isEditMode = false;
-
-async function loadFromSheet(){
-  updateSyncBadge('loading');
-  try{
-    const noCacheUrl = SHEET_CSV_BASE + '&t=' + new Date().getTime();
-    const response = await fetch(noCacheUrl);
-    if (!response.ok) throw new Error("Network response was not ok");
-
-    const csvText = await response.text();
-    const loadedData = parseCSVToSchedule(csvText);
-
-    scheduleData.forEach(d => d.sessions = []);
-    loadedData.forEach(ld => {
-      const found = scheduleData.find(d => d.day === ld.day);
-      if (found) found.sessions = ld.sessions;
-    });
-
-    renderTable();
-    updateSyncBadge('success');
-  }catch(err){
-    console.error("Fetch Error:", err);
-    updateSyncBadge('error');
-    document.getElementById('tableBody').innerHTML = '<tr><td colspan="5" style="color:var(--danger); padding:20px;">خطأ في جلب البيانات من Google Sheets. تأكد من الاتصال بالإنترنت.</td></tr>';
-  }
-}
-
-function parseCSVToSchedule(csvText){
-  const lines = csvText.split(/\r?\n/).filter(l => l.trim());
-  const data = [];
-  let currentDayName = null;
-  for (let i = 1; i < lines.length; i++){
-    const cols = parseCSVLine(lines[i].trim());
-    if (!cols[1] && !cols[2]) continue;
-    if (cols[0] && cols[0].trim() !== '') currentDayName = cols[0].trim();
-    if (currentDayName){
-      let dayObj = data.find(d => d.day === currentDayName);
-      if (!dayObj){ dayObj = {day:currentDayName, sessions:[]}; data.push(dayObj); }
-      dayObj.sessions.push({
-        time: cols[1] || '', subject: cols[2] || '', type: cols[3] || 'محاضرة',
-        place: cols[4] || '', status: cols[5] || 'لم تبدأ'
-      });
-    }
-  }
-  return data;
-}
-
-function parseCSVLine(line){
-  const result = []; let current = '', inQuotes = false;
-  for (let i = 0; i < line.length; i++){
-    const ch = line[i];
-    if (ch === '"') inQuotes = !inQuotes;
-    else if (ch === ',' && !inQuotes){ result.push(current.trim()); current = ''; }
-    else current += ch;
-  }
-  result.push(current.trim());
-  return result;
-}
 
 function addSession(dayIndex){
   scheduleData[dayIndex].sessions.push({time:'9 - 10', subject:'اسم المادة', type:'محاضرة', place:'قاعة/مدرج', status:'لم تبدأ'});
@@ -932,47 +917,81 @@ function updateTypeLocally(e){
   scheduleData[d].sessions[s].type = e.target.value;
 }
 
+/* حفظ الجدول بتوكن الأدمن عبر السيرفر */
 async function saveToSheet(){
+  if (!adminToken) return showNotification('يجب تسجيل دخول المدير أولاً', 'error');
+  updateSyncBadge('loading');
   try{
-    const dataToSave = scheduleData.filter(d => d.sessions.length > 0);
-    await fetch(SCHED_APP_SCRIPT, {
-      method:'POST', mode:'no-cors', body: JSON.stringify(dataToSave),
-      headers:{'Content-Type':'text/plain;charset=utf-8'}
+    const flatRows = [];
+    scheduleData.forEach(d => {
+      d.sessions.forEach(s => {
+        flatRows.push({ day: d.day, time: s.time, subject: s.subject, type: s.type, place: s.place, status: s.status });
+      });
     });
-    // ملاحظة: وضع no-cors يمنع قراءة نتيجة الطلب الفعلية، لذا لا يمكن التأكد
-    // برمجياً من نجاح الحفظ في Google Sheets من هنا. تأكد يدوياً من الشيت بعد الحفظ.
-    showNotification('تم إرسال التعديلات، تحقق من الشيت للتأكد من الحفظ ✅', 'success');
-    updateSyncBadge('success');
+
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'save_schedule', token: adminToken, rows: flatRows })
+    });
+    const data = await res.json();
+    if (data.ok) {
+      showNotification('تم حفظ التعديلات في الشيت بنجاح ✅', 'success');
+      updateSyncBadge('success');
+    } else {
+      showNotification(data.error || 'فشل الحفظ', 'error');
+      updateSyncBadge('error');
+    }
   }catch(err){
     console.error(err);
     showNotification('فشل الحفظ، يرجى المحاولة مرة أخرى', 'error');
+    updateSyncBadge('error');
   }
 }
 
-function unlockAdmin(){
-  if (document.getElementById('passCode').value === '2003'){
-    isEditMode = true;
-    document.getElementById('loginSection').style.display = 'none';
-    document.getElementById('adminControls').style.display = 'flex';
-    const badge = document.getElementById('statusBadge');
-    badge.className = 'sched-status unlocked';
-    badge.innerHTML = '<i class="fas fa-pen"></i> وضع التعديل (نشط)';
-    renderTable();
-    showNotification('تم تفعيل وضع التعديل (إضافة ومسح)', 'success');
-  } else {
-    showNotification('الرمز السري غير صحيح', 'error');
+/* التحقق من الأدمن عبر السيرفر (بدون باسوورد في HTML) */
+async function unlockAdmin(){
+  const pin = document.getElementById('passCode').value.trim();
+  if (!pin) return showNotification('اكتب الرمز السري', 'error');
+
+  try {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'login', pin })
+    });
+    const data = await res.json();
+    if (data.ok && data.token) {
+      adminToken = data.token;
+      sessionStorage.setItem('admin_token', adminToken);
+      isEditMode = true;
+      document.getElementById('loginSection').style.display = 'none';
+      document.getElementById('adminControls').style.display = 'flex';
+      const badge = document.getElementById('statusBadge');
+      badge.className = 'sched-status unlocked';
+      badge.innerHTML = '<i class="fas fa-pen"></i> وضع التعديل (نشط)';
+      document.getElementById('passCode').value = '';
+      renderTable();
+      showNotification('تم تفعيل وضع التعديل (إضافة ومسح)', 'success');
+    } else {
+      showNotification(data.error || 'الرمز السري غير صحيح', 'error');
+    }
+  } catch (err) {
+    showNotification('تعذر الاتصال بالسيرفر', 'error');
   }
 }
 
 function lockAdmin(){
   isEditMode = false;
+  adminToken = '';
+  sessionStorage.removeItem('admin_token');
   document.getElementById('loginSection').style.display = 'flex';
   document.getElementById('adminControls').style.display = 'none';
   const badge = document.getElementById('statusBadge');
   badge.className = 'sched-status locked';
   badge.innerHTML = '<i class="fas fa-lock"></i> وضع القراءة فقط';
   document.getElementById('passCode').value = '';
-  loadFromSheet();
+  loadAllData();
 }
 
 function updateSyncBadge(status){
@@ -1007,9 +1026,12 @@ function getStatusIcon(status){
 }
 
 /* التشغيل الأولي */
-loadResources();
-loadFromSheet();
-setInterval(() => { if (!isEditMode && document.getElementById('view-schedule').classList.contains('active')) loadFromSheet(); }, 15000);
+loadAllData();
+setInterval(() => {
+  if (!isEditMode && document.getElementById('view-schedule').classList.contains('active')) {
+    loadAllData();
+  }
+}, 30000);
 </script>
 </body>
 </html>
