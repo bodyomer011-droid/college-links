@@ -804,6 +804,10 @@ function escapeHTML(str){
   return String(str ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
+function isSafeUrl(u){
+  return /^https?:\/\//i.test(String(u || '').trim());
+}
+
 function detectCategory(url = ''){
   const u = String(url).toLowerCase();
   if (u.includes('whatsapp.com')) return { category: 'whatsapp', icon: '💬' };
@@ -812,16 +816,40 @@ function detectCategory(url = ''){
   return { category: 'system', icon: '🔗' };
 }
 
-function daysUntil(dateStr){
-  if (!dateStr) return null;
-  const target = new Date(dateStr + 'T00:00:00');
-  if (isNaN(target)) return null;
+function parseFlexibleDate(dateStr, timeStr = '') {
+  const raw = String(dateStr || '').trim();
+  if (!raw) return null;
+  let m = raw.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+  if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  m = raw.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+  if (m) return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+  const parsed = new Date(raw);
+  if (!isNaN(parsed)) return new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate());
+  const hit = `${raw} ${timeStr}`.match(/(\d{1,2}[-/]\d{1,2}[-/]\d{4}|\d{4}[-/]\d{1,2}[-/]\d{1,2})/);
+  return hit ? parseFlexibleDate(hit[1]) : null;
+}
+
+function daysUntil(dateStr, timeStr = ''){
+  const target = parseFlexibleDate(dateStr, timeStr);
+  if (!target || isNaN(target)) return null;
+  target.setHours(0,0,0,0);
   const today = new Date(); today.setHours(0,0,0,0);
-  return Math.ceil((target - today) / (1000 * 60 * 60 * 24));
+  return Math.round((target - today) / (1000 * 60 * 60 * 24));
+}
+
+function formatRemainingLabel(days){
+  if (days === null || Number.isNaN(days)) return 'غير محدد';
+  if (days === 0) return 'فاضل النهاردة!';
+  if (days === 1) return 'فاضل يوم واحد';
+  if (days === 2) return 'فاضل يومين';
+  if (days >= 3 && days <= 10) return `فاضل ${days} أيام`;
+  if (days > 10) return `فاضل ${days} يوم`;
+  const past = Math.abs(days);
+  return past === 1 ? 'فات من يوم' : `فات من ${past} أيام`;
 }
 
 function evaluateUrgency(){
-  const soonExams = examsData.map(ex => ({ ...ex, days: daysUntil(ex.date) }))
+  const soonExams = examsData.map(ex => ({ ...ex, days: daysUntil(ex.date, ex.time) }))
     .filter(ex => ex.days !== null && ex.days >= 0 && (ex.days <= 3 || ex.priority === 'عاجل'))
     .sort((a,b) => a.days - b.days);
   const urgentAnns = announcementsData.filter(a => a.priority === 'عاجل');
@@ -833,7 +861,7 @@ function evaluateUrgency(){
 
   if (soonExams.length){
     const first = soonExams[0];
-    const label = first.days === 0 ? 'اليوم!' : `بعد ${first.days} يوم`;
+    const label = formatRemainingLabel(first.days);
     text.textContent = `🚨 امتحان قريب: ${first.subject} (${label}) — ${first.place || ''}`;
     banner.classList.add('show');
     if ('Notification' in window && Notification.permission === 'granted' && sessionStorage.getItem('notified_exam') !== first.subject + first.date) {
@@ -880,9 +908,9 @@ const RES_LABELS = {whatsapp:'واتساب', telegram:'تليجرام', google:'
 function resCardHTML({link, category, icon, name, label}){
   const safeName = escapeHTML(name);
   const safeLabel = escapeHTML(label);
-  const safeLink = escapeHTML(link);
+  const safeLink = isSafeUrl(link) ? escapeHTML(link) : '#';
   return `
-    <a href="${safeLink}" target="_blank" rel="noopener" class="card ${category}" data-category="${category}" data-name="${safeName.toLowerCase()}">
+    <a href="${safeLink}" target="_blank" rel="noopener noreferrer" class="card ${category}" data-category="${category}" data-name="${safeName.toLowerCase()}">
       <span class="card-arrow">↗</span>
       <div class="card-top">
         <div class="icon">${icon}</div>
@@ -1095,19 +1123,24 @@ function renderAnnouncements(){
     evaluateUrgency();
     return;
   }
-  grid.innerHTML = announcementsData.map((a, idx) => `
-    <div class="card system ${a.priority === 'عاجل' ? 'urgent' : ''}">
-      <div class="card-top">
-        <div class="icon">${a.priority === 'عاجل' ? '🚨' : '📌'}</div>
-        <div>
-          <h3>${escapeHTML(a.title)}</h3>
-          <small style="color:var(--text-muted);">${escapeHTML(a.type)} • ${escapeHTML(a.date)} • ${escapeHTML(a.author)}</small>
+  grid.innerHTML = announcementsData.map((a, idx) => {
+    const d = daysUntil(a.date);
+    const pill = d !== null ? `<span class="countdown-pill ${a.priority === 'عاجل' || (d >= 0 && d <= 2) ? 'urgent' : ''}">⏳ ${escapeHTML(formatRemainingLabel(d))}</span>` : '';
+    return `
+      <div class="card system ${a.priority === 'عاجل' ? 'urgent' : ''}">
+        ${pill}
+        <div class="card-top">
+          <div class="icon">${a.priority === 'عاجل' ? '🚨' : '📌'}</div>
+          <div>
+            <h3>${escapeHTML(a.title)}</h3>
+            <small style="color:var(--text-muted);">${escapeHTML(a.type)} • ${escapeHTML(a.date)} • ${escapeHTML(a.author)}</small>
+          </div>
         </div>
+        <p style="color:var(--text-main);font-size:.92rem;line-height:1.6;">${escapeHTML(a.details)}</p>
+        ${canManageAnn ? `<button class="btn-delete" onclick="deleteAnnouncement(${idx})">🗑️ حذف الإعلان</button>` : ''}
       </div>
-      <p style="color:var(--text-main);font-size:.92rem;line-height:1.6;">${escapeHTML(a.details)}</p>
-      ${canManageAnn ? `<button class="btn-delete" onclick="deleteAnnouncement(${idx})">🗑️ حذف الإعلان</button>` : ''}
-    </div>
-  `).join('');
+    `;
+  }).join('');
   evaluateUrgency();
 }
 
@@ -1179,12 +1212,11 @@ function renderExams(){
     return;
   }
   grid.innerHTML = sorted.map((ex, i) => {
-    const d = daysUntil(ex.date);
+    const d = daysUntil(ex.date, ex.time);
     const isUrgent = (d !== null && d >= 0 && d <= 3) || ex.priority === 'عاجل';
-    const dText = d === null ? 'غير محدد' : (d < 0 ? 'انتهى' : (d === 0 ? 'اليوم' : `متبقي ${d} يوم`));
     return `
       <div class="card schedule ${isUrgent ? 'urgent' : ''}">
-        <span class="countdown-pill ${isUrgent ? 'urgent' : ''}">${isUrgent ? '🚨 ' : '⏳ '}${dText}</span>
+        <span class="countdown-pill ${isUrgent ? 'urgent' : ''}">${isUrgent ? '🚨 ' : '⏳ '}${escapeHTML(formatRemainingLabel(d))}</span>
         <div class="card-top">
           <div class="icon">📝</div>
           <div>
