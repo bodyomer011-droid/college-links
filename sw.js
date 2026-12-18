@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hybrid-portal-v10';
+const CACHE_NAME = 'hybrid-portal-v19';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (event) => {
