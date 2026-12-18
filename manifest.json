@@ -1,0 +1,27 @@
+{
+  "name": "تكنولوجيا السيارات الهجين | جامعة العاصمة",
+  "short_name": "سيارات هجين",
+  "description": "بوابة طلاب تكنولوجيا السيارات الهجين - جدول المحاضرات والروابط",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#09090b",
+  "theme_color": "#e30613",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/741/741407.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/741/741407.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
