@@ -170,11 +170,11 @@
         .content-wrapper { flex: 1; display: flex; flex-direction: column; direction: rtl; overflow: hidden; position: relative; z-index: 1; min-width: 0; }
 
         .topbar {
-            height: var(--topbar-height);
-            background: rgba(15, 15, 15, 0.85); backdrop-filter: blur(14px);
+            min-height: var(--topbar-height);
+            background: rgba(15, 15, 15, 0.88); backdrop-filter: blur(14px);
             border-bottom: 1px solid var(--border-color);
-            display: flex; align-items: center; justify-content: space-between; padding: 0 clamp(14px, 3vw, 28px);
-            box-shadow: 0 2px 12px rgba(0,0,0,0.3); z-index: 90; flex-shrink: 0; gap: 10px;
+            display: flex; align-items: center; justify-content: space-between; padding: 8px clamp(14px, 3vw, 28px);
+            box-shadow: 0 2px 12px rgba(0,0,0,0.3); z-index: 90; flex-shrink: 0; gap: 10px; flex-wrap: wrap;
         }
         .page-title { min-width: 0; }
         .page-title h1 {
@@ -185,15 +185,34 @@
         }
         .page-title span { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-        .topbar-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+        .topbar-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; flex-wrap: wrap; }
         .status-badge {
-            display: flex; align-items: center; gap: 6px; padding: 6px 13px; border-radius: 50px;
+            display: inline-flex; align-items: center; gap: 6px; padding: 6px 13px; border-radius: 50px;
             font-size: 0.78rem; font-weight: 700; border: 1px solid var(--border-color);
             background: rgba(255, 255, 255, 0.04); color: var(--text-muted); white-space: nowrap;
         }
         .status-badge.live { color: var(--success); border-color: rgba(37, 211, 102, 0.35); background: var(--success-tint); }
         .status-badge.live i { font-size: 0.55rem; animation: blink 1.4s infinite; }
         @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+        .top-auth-box {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: rgba(0, 0, 0, 0.5); border: 1px solid var(--border-color);
+            border-radius: 12px; padding: 4px 6px;
+        }
+        .top-auth-box input {
+            width: 120px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border-color);
+            background: rgba(255, 255, 255, 0.06); color: #fff; font-size: 0.82rem; font-weight: 700; outline: none;
+        }
+        .top-auth-btn {
+            padding: 6px 12px; border-radius: 8px; border: none; background: var(--primary); color: #fff;
+            font-size: 0.8rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+        }
+        .top-auth-btn.logout { background: var(--danger-tint); color: var(--danger); }
+        .install-btn {
+            background: linear-gradient(135deg, var(--primary), var(--accent)); color: #0a0a0a;
+            border: none; font-weight: 800; cursor: pointer;
+        }
 
         main.main-area { flex: 1; padding: clamp(12px, 4vw, 22px); overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; }
 
@@ -316,13 +335,11 @@
             display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
             padding: 16px 20px; border-bottom: 1px solid var(--border-color); background: rgba(0, 0, 0, 0.3);
         }
-        .sched-login { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-        .sched-login input, .field-input {
-            padding: 9px 14px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-color); border-radius: 8px;
-            color: var(--text-main); font-weight: 700; outline: none; font-family: 'Cairo', sans-serif;
-            min-width: 0; flex: 1 1 120px;
+        .field-input {
+            padding: 10px 14px; background: rgba(255,255,255,.05); border: 1px solid var(--border-color);
+            border-radius: 10px; color: var(--text-main); font-weight: 700; outline: none; font-family: 'Cairo', sans-serif;
         }
-        .sched-login input:focus, .field-input:focus { border-color: var(--primary); }
+        .field-input:focus { border-color: var(--primary); }
 
         .btn {
             padding: 9px 16px; border: none; border-radius: 8px; font-weight: 700; font-size: 0.86rem;
@@ -406,16 +423,19 @@
         }
         .sidebar-overlay.show { display: block; }
 
+        /* ===================== لوحي / جوال كبير ===================== */
         @media (max-width: 900px) {
             .sidebar { position: fixed; top: 0; bottom: 0; right: 0; transform: translateX(100%); transition: 0.3s; }
             .sidebar.open { transform: translateX(0); }
             .menu-toggle { display: flex !important; }
         }
 
+        /* ===================== جوال صغير ===================== */
         @media (max-width: 480px) {
-            .topbar { height: 60px; padding: 0 12px; }
+            .topbar { min-height: 60px; padding: 8px 12px; }
             .page-title span { display: none; }
             .status-badge span, .status-badge { font-size: 0.7rem; padding: 5px 10px; }
+            .top-auth-box input { width: 92px; }
             .stats-bar { gap: 0.6rem; }
             .stat-item { min-width: 90px; padding: 0.6rem 1rem; }
             .search-box { padding: 0.9rem 3rem 0.9rem 1rem; font-size: 0.92rem; }
@@ -424,8 +444,6 @@
             .card { padding: 1.1rem; }
             .icon { width: 46px; height: 46px; font-size: 1.3rem; }
             .sched-toolbar { flex-direction: column; align-items: stretch; }
-            .sched-login { width: 100%; }
-            .sched-login input { flex: 1 1 auto; }
             #adminControls { flex-direction: column; align-items: stretch; }
             #adminControls .btn { width: 100%; }
             .btn { width: 100%; }
@@ -518,6 +536,15 @@
     <div class="topbar-actions">
       <span class="status-badge live" id="roleBadge"><i class="fas fa-circle"></i> زائر</span>
       <span class="status-badge"><i class="fas fa-check-circle" style="color:var(--success);"></i> النظام يعمل</span>
+      <div class="top-auth-box" id="topLoginBox">
+        <input type="password" id="topPassCode" placeholder="الرمز السري" autocomplete="current-password">
+        <button class="top-auth-btn" id="topAuthBtn" onclick="handleTopAuth()">
+          <i class="fas fa-key"></i> دخول
+        </button>
+      </div>
+      <button class="status-badge install-btn" id="installAppBtn" onclick="installPWA()">
+        <i class="fas fa-download"></i> تثبيت التطبيق
+      </button>
     </div>
   </header>
 
@@ -581,10 +608,6 @@
           <div class="sched-toolbar">
             <span class="sched-status locked" id="statusBadge"><i class="fas fa-lock"></i> وضع القراءة فقط</span>
             <span class="sync-badge" id="syncBadge">🔄 جاري التحميل...</span>
-            <div class="sched-login" id="loginSection">
-              <button class="btn btn-primary" onclick="unlockAdmin()"><i class="fas fa-key"></i> دخول (أدمن / ليدر)</button>
-              <input type="password" id="passCode" placeholder="الرمز السري" inputmode="numeric">
-            </div>
             <div id="adminControls" style="display:none;gap:10px;">
               <button class="btn btn-success" id="saveSchedBtn" onclick="saveToSheet()"><i class="fas fa-cloud-upload-alt"></i> حفظ في الشيت</button>
               <button class="btn btn-danger" onclick="lockAdmin()"><i class="fas fa-lock"></i> خروج</button>
@@ -648,12 +671,35 @@ if ('serviceWorker' in navigator) {
 setTimeout(() => { document.getElementById('loaderOverlay').classList.add('hidden'); }, 1500);
 
 /* إعدادات الاتصال الموحّدة */
-const API_URL = 'https://script.google.com/macros/s/AKfycbxJTS6-8pygobnugNTGgNsiQ2P1vJSO3Qasx4GhGTkrmgn_B8QbDO5CfCfzn3I3qnEH/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbwqJoTMA29cOMaDdIeLiX6EO8i6IXdUCf8ltV4CbKBOEAN0xMVqxCqRtSoi68Q8TXYS/exec';
 
 let adminToken = sessionStorage.getItem('admin_token') || '';
 let userRole = sessionStorage.getItem('user_role') || 'guest';
 let isEditMode = false;
 let announcementsData = [];
+let deferredPrompt = null;
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+});
+
+async function installPWA() {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    showNotification('تم بدء تثبيت التطبيق ✅', 'success');
+    return;
+  }
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  showNotification(
+    isIOS
+      ? 'على الآيفون: اضغط مشاركة (↑) ثم "إضافة إلى الشاشة الرئيسية"'
+      : 'من قائمة المتصفح (⋮) اختر "تثبيت التطبيق" أو "إضافة إلى الشاشة الرئيسية"',
+    'success'
+  );
+}
 
 /* فتح/إغلاق القائمة الجانبية على الجوال */
 function toggleSidebar(){
@@ -754,7 +800,7 @@ document.getElementById('resSearch').addEventListener('input', applyResFilter);
 document.getElementById('resFilters').addEventListener('click', e => {
   const btn = e.target.closest('.filter-btn');
   if (!btn) return;
-  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('#resFilters .filter-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   resActiveFilter = btn.dataset.filter;
   applyResFilter();
@@ -976,14 +1022,25 @@ async function saveAnnouncementsToSheet(){
 /* الصلاحيات والتحميل الموحّد */
 function applyRoleUI(){
   const loggedIn = !!adminToken && (userRole === 'admin' || userRole === 'leader');
-  const canEditSchedule = !!adminToken && userRole === 'admin';
+  const canEditSchedule = loggedIn && userRole === 'admin';
   const canManageAnn = loggedIn;
 
   isEditMode = canEditSchedule;
-  document.getElementById('loginSection').style.display = loggedIn ? 'none' : 'flex';
-  document.getElementById('adminControls').style.display = loggedIn ? 'flex' : 'none';
+  document.getElementById('adminControls').style.display = canEditSchedule ? 'flex' : 'none';
   document.getElementById('saveSchedBtn').style.display = canEditSchedule ? 'inline-flex' : 'none';
   document.getElementById('annManagerPanel').style.display = canManageAnn ? 'block' : 'none';
+
+  const passInput = document.getElementById('topPassCode');
+  const authBtn = document.getElementById('topAuthBtn');
+  if (loggedIn) {
+    passInput.style.display = 'none';
+    authBtn.className = 'top-auth-btn logout';
+    authBtn.innerHTML = '<i class="fas fa-lock"></i> خروج';
+  } else {
+    passInput.style.display = 'inline-block';
+    authBtn.className = 'top-auth-btn';
+    authBtn.innerHTML = '<i class="fas fa-key"></i> دخول';
+  }
 
   const roleLabels = { guest: 'زائر', leader: 'ليدر الدفعة', admin: 'أدمن' };
   document.getElementById('roleBadge').innerHTML = `<i class="fas fa-circle"></i> ${roleLabels[userRole] || 'زائر'}`;
@@ -1002,6 +1059,38 @@ function applyRoleUI(){
 
   renderTable();
   renderAnnouncements();
+}
+
+async function handleTopAuth() {
+  const loggedIn = !!adminToken && (userRole === 'admin' || userRole === 'leader');
+  if (loggedIn) {
+    lockAdmin();
+    return;
+  }
+  const pin = document.getElementById('topPassCode').value.trim();
+  if (!pin) return showNotification('اكتب الرمز السري', 'error');
+
+  try {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'login', pin })
+    });
+    const data = await res.json();
+    if (data.ok && data.token) {
+      adminToken = data.token;
+      userRole = data.role || 'admin';
+      sessionStorage.setItem('admin_token', adminToken);
+      sessionStorage.setItem('user_role', userRole);
+      document.getElementById('topPassCode').value = '';
+      applyRoleUI();
+      showNotification(userRole === 'admin' ? 'تم تفعيل وضع التعديل (أدمن) ✅' : 'تم دخول ليدر الدفعة (إعلانات فقط) ✅', 'success');
+    } else {
+      showNotification(data.error || 'الرمز السري غير صحيح', 'error');
+    }
+  } catch (err) {
+    showNotification('تعذر الاتصال بالسيرفر', 'error');
+  }
 }
 
 async function loadAllData(){
@@ -1080,40 +1169,13 @@ async function saveToSheet(){
   }
 }
 
-async function unlockAdmin(){
-  const pin = document.getElementById('passCode').value.trim();
-  if (!pin) return showNotification('اكتب الرمز السري', 'error');
-
-  try {
-    const res = await fetch(API_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action: 'login', pin })
-    });
-    const data = await res.json();
-    if (data.ok && data.token) {
-      adminToken = data.token;
-      userRole = data.role || 'admin';
-      sessionStorage.setItem('admin_token', adminToken);
-      sessionStorage.setItem('user_role', userRole);
-      document.getElementById('passCode').value = '';
-      applyRoleUI();
-      showNotification(userRole === 'admin' ? 'تم تفعيل وضع التعديل (أدمن) ✅' : 'تم دخول ليدر الدفعة (إعلانات فقط) ✅', 'success');
-    } else {
-      showNotification(data.error || 'الرمز السري غير صحيح', 'error');
-    }
-  } catch (err) {
-    showNotification('تعذر الاتصال بالسيرفر', 'error');
-  }
-}
-
 function lockAdmin(){
   isEditMode = false;
   adminToken = '';
   userRole = 'guest';
   sessionStorage.removeItem('admin_token');
   sessionStorage.removeItem('user_role');
-  document.getElementById('passCode').value = '';
+  document.getElementById('topPassCode').value = '';
   applyRoleUI();
   loadAllData();
 }
