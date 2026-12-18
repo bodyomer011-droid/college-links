@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hybrid-portal-v1';
+const CACHE_NAME = 'hybrid-portal-v4';
 const ASSETS = [
   './',
   './index.html',
