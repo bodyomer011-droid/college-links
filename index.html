@@ -214,6 +214,15 @@
             border: none; font-weight: 800; cursor: pointer;
         }
 
+        .alert-strip {
+            display: none;
+            background: linear-gradient(90deg, rgba(227,6,19,0.22), rgba(255,215,0,0.16));
+            border-bottom: 1px solid rgba(255,215,0,0.35);
+            padding: 8px 18px; font-size: 0.85rem; font-weight: 700;
+            color: #fff; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+        }
+        .alert-strip.show { display: flex; }
+
         main.main-area { flex: 1; padding: clamp(12px, 4vw, 22px); overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; }
 
         .container { max-width: 1200px; margin: 0 auto; position: relative; z-index: 1; padding-top: 1rem; padding-bottom: 2rem; width: 100%;}
@@ -284,6 +293,7 @@
             gap: 1rem; transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); position: relative; overflow: hidden;
             backdrop-filter: blur(20px); min-width: 0;
         }
+        .card.urgent { border-color: rgba(227, 6, 19, 0.75); box-shadow: 0 0 24px rgba(227, 6, 19, 0.2); }
         .card::before {
             content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
             background: linear-gradient(90deg, var(--primary), var(--accent)); opacity: 0; transition: opacity 0.3s ease;
@@ -301,6 +311,9 @@
         .card:hover .icon { transform: scale(1.1) rotate(-3deg); }
         .card h3 { font-size: 1.02rem; font-weight: 700; line-height: 1.5; flex: 1; transition: color 0.3s ease; min-width: 0; word-break: break-word; }
         .card:hover h3 { color: white; }
+
+        .countdown-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 50px; font-size: 0.76rem; font-weight: 800; background: var(--accent-tint); color: var(--accent); align-self: flex-start; }
+        .countdown-pill.urgent { background: var(--primary-tint); color: #ff8088; }
 
         .card.whatsapp .icon { background: rgba(37, 211, 102, 0.15); color: #25D366; box-shadow: 0 4px 15px rgba(37, 211, 102, 0.1); }
         .card.telegram .icon { background: rgba(42, 171, 238, 0.15); color: #2AABEE; box-shadow: 0 4px 15px rgba(42, 171, 238, 0.1); }
@@ -337,7 +350,7 @@
         }
         .field-input {
             padding: 10px 14px; background: rgba(255,255,255,.05); border: 1px solid var(--border-color);
-            border-radius: 10px; color: var(--text-main); font-weight: 700; outline: none; font-family: 'Cairo', sans-serif;
+            border-radius: 10px; color: var(--text-main); font-weight: 700; outline: none; font-family: 'Cairo', sans-serif; width: 100%;
         }
         .field-input:focus { border-color: var(--primary); }
 
@@ -491,6 +504,9 @@
     <a class="nav-item active" data-view="home" onclick="switchView('home', this, 'الرئيسية (السيارات الهجين)', 'جميع المصادر والجروبات في مكان واحد')">
       <i class="fas fa-home"></i><span>الرئيسية (السيارات الهجين)</span>
     </a>
+    <a class="nav-item" data-view="exams" onclick="switchView('exams', this, 'جدول الامتحانات', 'عدّاد تنازلي وتنبيهات تلقائية قبل الامتحان')">
+      <i class="fas fa-file-alt"></i><span>جدول الامتحانات</span>
+    </a>
     <a class="nav-item" data-view="schedule" onclick="switchView('schedule', this, 'جدول المحاضرات', 'نظام إدارة المحاضرات والتعديل الفوري')">
       <i class="fas fa-calendar-alt"></i><span>جدول المحاضرات</span>
     </a>
@@ -536,6 +552,7 @@
     <div class="topbar-actions">
       <span class="status-badge live" id="roleBadge"><i class="fas fa-circle"></i> زائر</span>
       <span class="status-badge"><i class="fas fa-check-circle" style="color:var(--success);"></i> النظام يعمل</span>
+      <button class="status-badge" onclick="requestNotifyPermission()" style="cursor:pointer;"><i class="fas fa-bell"></i> تفعيل التنبيهات</button>
       <div class="top-auth-box" id="topLoginBox">
         <input type="password" id="topPassCode" placeholder="الرمز السري" autocomplete="current-password">
         <button class="top-auth-btn" id="topAuthBtn" onclick="handleTopAuth()">
@@ -547,6 +564,11 @@
       </button>
     </div>
   </header>
+
+  <div class="alert-strip" id="urgentBanner">
+    <span id="urgentBannerText">🚨 تنبيه عاجل</span>
+    <button class="btn btn-primary" style="padding:5px 12px;width:auto;" onclick="switchView('exams', document.querySelector('[data-view=exams]'), 'جدول الامتحانات', 'عدّاد تنازلي وتنبيهات تلقائية قبل الامتحان')">عرض الامتحانات</button>
+  </div>
 
   <main class="main-area">
 
@@ -568,6 +590,14 @@
             <div class="stat-item">
                 <div class="stat-value" id="resCats">0</div>
                 <div class="stat-label">الفئة</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="examsCountStat">0</div>
+                <div class="stat-label">امتحان مسجل</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="urgentCountStat">0</div>
+                <div class="stat-label">عاجل / قريب</div>
             </div>
         </div>
 
@@ -591,6 +621,38 @@
         <div class="no-results" id="resNoResults">
             <p>😕 لم يتم العثور على نتائج</p>
         </div>
+      </div>
+    </div>
+
+    <!-- ===== Exams ===== -->
+    <div class="view" id="view-exams">
+      <div class="container">
+        <header class="header" style="margin-bottom: 2rem;">
+            <div class="header-badge"><span class="pulse"></span>متابعة الامتحانات</div>
+            <h1>📝 جدول الامتحانات والتنبيهات التلقائية</h1>
+            <p>أي امتحان يقرب خلال 3 أيام يتحول تلقائياً إلى تنبيه عاجل</p>
+            <div class="header-divider"></div>
+        </header>
+
+        <div class="sched-panel" id="examManagerPanel" style="display:none; padding: 18px; margin-bottom: 20px;">
+          <div style="display:grid; gap:10px;">
+            <strong style="color:var(--accent);">إضافة امتحان جديد (حفظ تلقائي في الشيت)</strong>
+            <input class="field-input" id="examSubject" placeholder="اسم المادة (مثال: أنظمة دفع المركبات الهجينة)">
+            <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px;">
+              <input class="field-input" id="examDate" type="date">
+              <input class="field-input" id="examTime" placeholder="الوقت (مثال: 10:00 ص)">
+              <input class="field-input" id="examPlace" placeholder="المكان (مثال: قاعة B304)">
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <select id="examType"><option value="نظري">نظري</option><option value="عملي">عملي</option><option value="ميدتيرم">ميدتيرم</option><option value="فاينل">فاينل</option></select>
+              <select id="examPriority"><option value="عادي">عادي</option><option value="عاجل">عاجل</option></select>
+            </div>
+            <input class="field-input" id="examNotes" placeholder="ملاحظات (مثال: آلة حاسبة / بطاقة الرقم القومي)">
+            <button class="btn btn-success" onclick="addExamAndSave()">➕ إضافة وحفظ في الشيت فوراً</button>
+          </div>
+        </div>
+
+        <div class="grid" id="examsGrid"></div>
       </div>
     </div>
 
@@ -637,7 +699,7 @@
 
         <div class="sched-panel" id="annManagerPanel" style="display:none; padding: 18px; margin-bottom: 20px;">
           <div style="display:grid; gap:10px;">
-            <strong style="color:var(--accent);">إضافة إعلان / تسليم جديد</strong>
+            <strong style="color:var(--accent);">إضافة إعلان / تسليم جديد (حفظ تلقائي في الشيت)</strong>
             <input class="field-input" id="annTitle" placeholder="العنوان (مثال: تسليم تقرير الطاقات المتجددة)">
             <input class="field-input" id="annDate" type="date">
             <div style="display:flex; gap:10px; flex-wrap:wrap;">
@@ -646,7 +708,7 @@
             </div>
             <textarea class="field-input" id="annDetails" rows="3" placeholder="تفاصيل التسليم أو التعليمات..."></textarea>
             <div style="display:flex; gap:10px; flex-wrap:wrap;">
-              <button class="btn btn-primary" onclick="addAnnouncementLocal()">إضافة للقائمة</button>
+              <button class="btn btn-primary" onclick="addAnnouncementLocal()">➕ إضافة وحفظ في الشيت فوراً</button>
               <button class="btn btn-success" onclick="saveAnnouncementsToSheet()">حفظ الإعلانات في الشيت</button>
             </div>
           </div>
@@ -677,6 +739,7 @@ let adminToken = sessionStorage.getItem('admin_token') || '';
 let userRole = sessionStorage.getItem('user_role') || 'guest';
 let isEditMode = false;
 let announcementsData = [];
+let examsData = [];
 let deferredPrompt = null;
 
 window.addEventListener('beforeinstallprompt', (e) => {
@@ -701,6 +764,12 @@ async function installPWA() {
   );
 }
 
+async function requestNotifyPermission() {
+  if (!('Notification' in window)) return showNotification('المتصفح لا يدعم الإشعارات', 'error');
+  const p = await Notification.requestPermission();
+  showNotification(p === 'granted' ? 'تم تفعيل التنبيهات ✅' : 'لم يتم التفعيل', p === 'granted' ? 'success' : 'error');
+}
+
 /* فتح/إغلاق القائمة الجانبية على الجوال */
 function toggleSidebar(){
   document.getElementById('sidebar').classList.toggle('open');
@@ -714,7 +783,7 @@ function closeSidebar(){
 /* التنقل بين الواجهات */
 function switchView(viewId, el, title, subtitle){
   document.querySelectorAll('.nav-item[data-view]').forEach(i => i.classList.remove('active'));
-  el.classList.add('active');
+  if (el) el.classList.add('active');
   document.getElementById('topbarTitle').textContent = title;
   document.getElementById('topbarSubtitle').textContent = subtitle;
 
@@ -743,6 +812,42 @@ function detectCategory(url = ''){
   return { category: 'system', icon: '🔗' };
 }
 
+function daysUntil(dateStr){
+  if (!dateStr) return null;
+  const target = new Date(dateStr + 'T00:00:00');
+  if (isNaN(target)) return null;
+  const today = new Date(); today.setHours(0,0,0,0);
+  return Math.ceil((target - today) / (1000 * 60 * 60 * 24));
+}
+
+function evaluateUrgency(){
+  const soonExams = examsData.map(ex => ({ ...ex, days: daysUntil(ex.date) }))
+    .filter(ex => ex.days !== null && ex.days >= 0 && (ex.days <= 3 || ex.priority === 'عاجل'))
+    .sort((a,b) => a.days - b.days);
+  const urgentAnns = announcementsData.filter(a => a.priority === 'عاجل');
+  const banner = document.getElementById('urgentBanner');
+  const text = document.getElementById('urgentBannerText');
+
+  document.getElementById('examsCountStat').textContent = examsData.length;
+  document.getElementById('urgentCountStat').textContent = soonExams.length + urgentAnns.length;
+
+  if (soonExams.length){
+    const first = soonExams[0];
+    const label = first.days === 0 ? 'اليوم!' : `بعد ${first.days} يوم`;
+    text.textContent = `🚨 امتحان قريب: ${first.subject} (${label}) — ${first.place || ''}`;
+    banner.classList.add('show');
+    if ('Notification' in window && Notification.permission === 'granted' && sessionStorage.getItem('notified_exam') !== first.subject + first.date) {
+      new Notification('تنبيه امتحان عاجل', { body: `${first.subject} (${label})` });
+      sessionStorage.setItem('notified_exam', first.subject + first.date);
+    }
+  } else if (urgentAnns.length){
+    text.textContent = `🚨 إعلان عاجل: ${urgentAnns[0].title}`;
+    banner.classList.add('show');
+  } else {
+    banner.classList.remove('show');
+  }
+}
+
 /* JSONP fallback ضد أخطاء CORS في GET */
 function fetchJsonp(url) {
   return new Promise((resolve, reject) => {
@@ -758,11 +863,12 @@ function fetchJsonp(url) {
 }
 
 async function fetchApiGet(action) {
+  const bust = '&t=' + Date.now();
   try {
-    const res = await fetch(`${API_URL}?action=${encodeURIComponent(action)}`, { cache: 'no-store' });
+    const res = await fetch(`${API_URL}?action=${encodeURIComponent(action)}${bust}`, { cache: 'no-store' });
     if (res.ok) return await res.json();
   } catch (_) {}
-  return await fetchJsonp(`${API_URL}?action=${encodeURIComponent(action)}`);
+  return await fetchJsonp(`${API_URL}?action=${encodeURIComponent(action)}${bust}`);
 }
 
 /* 1) مصادر السيارات الهجين */
@@ -986,10 +1092,11 @@ function renderAnnouncements(){
   const canManageAnn = !!adminToken && (userRole === 'admin' || userRole === 'leader');
   if (!announcementsData.length) {
     grid.innerHTML = '<div class="loading-state" style="color:var(--text-muted);">لا توجد تنبيهات أو إعلانات حالياً</div>';
+    evaluateUrgency();
     return;
   }
   grid.innerHTML = announcementsData.map((a, idx) => `
-    <div class="card system">
+    <div class="card system ${a.priority === 'عاجل' ? 'urgent' : ''}">
       <div class="card-top">
         <div class="icon">${a.priority === 'عاجل' ? '🚨' : '📌'}</div>
         <div>
@@ -998,12 +1105,14 @@ function renderAnnouncements(){
         </div>
       </div>
       <p style="color:var(--text-main);font-size:.92rem;line-height:1.6;">${escapeHTML(a.details)}</p>
-      ${canManageAnn ? `<button class="btn-delete" onclick="deleteAnnouncement(${idx})">حذف الإعلان</button>` : ''}
+      ${canManageAnn ? `<button class="btn-delete" onclick="deleteAnnouncement(${idx})">🗑️ حذف الإعلان</button>` : ''}
     </div>
   `).join('');
+  evaluateUrgency();
 }
 
-function addAnnouncementLocal(){
+async function addAnnouncementLocal(){
+  if (!adminToken) return showNotification('سجّل دخولك أولاً', 'error');
   const title = document.getElementById('annTitle').value.trim();
   const details = document.getElementById('annDetails').value.trim();
   if (!title || !details) return showNotification('اكتب العنوان والتفاصيل', 'error');
@@ -1011,23 +1120,29 @@ function addAnnouncementLocal(){
     title,
     details,
     type: document.getElementById('annType').value,
-    date: document.getElementById('annDate').value,
+    date: document.getElementById('annDate').value || new Date().toISOString().slice(0,10),
     priority: document.getElementById('annPriority').value,
     author: userRole === 'admin' ? 'الأدمن' : 'ليدر الدفعة'
   });
-  document.getElementById('annTitle').value = '';
-  document.getElementById('annDetails').value = '';
   renderAnnouncements();
-  showNotification('تمت الإضافة محلياً، اضغط حفظ في الشيت', 'success');
+  const ok = await saveAnnouncementsToSheet();
+  if (ok) {
+    document.getElementById('annTitle').value = '';
+    document.getElementById('annDetails').value = '';
+  }
 }
 
-function deleteAnnouncement(idx){
+async function deleteAnnouncement(idx){
+  if (!adminToken) return showNotification('سجّل دخولك أولاً', 'error');
+  if (!confirm('تأكيد حذف الإعلان؟')) return;
   announcementsData.splice(idx, 1);
   renderAnnouncements();
+  await saveAnnouncementsToSheet();
 }
 
 async function saveAnnouncementsToSheet(){
   if (!adminToken) return showNotification('سجّل دخولك أولاً', 'error');
+  updateSyncBadge('loading');
   try {
     const res = await fetch(API_URL, {
       method: 'POST',
@@ -1035,9 +1150,109 @@ async function saveAnnouncementsToSheet(){
       body: JSON.stringify({ action: 'save_announcements', token: adminToken, rows: announcementsData })
     });
     const data = await res.json();
-    showNotification(data.ok ? 'تم حفظ الإعلانات في الشيت ✅' : (data.error || 'فشل الحفظ'), data.ok ? 'success' : 'error');
+    if (data.ok) {
+      updateSyncBadge('success');
+      showNotification('تم حفظ الإعلانات في الشيت فوراً ✅', 'success');
+      await loadAllData();
+      return true;
+    } else {
+      updateSyncBadge('error');
+      showNotification(data.error || 'فشل الحفظ', 'error');
+      return false;
+    }
   } catch (err) {
+    updateSyncBadge('error');
     showNotification('فشل حفظ الإعلانات', 'error');
+    return false;
+  }
+}
+
+/* 4) جدول الامتحانات والتنبيهات التلقائية */
+function renderExams(){
+  const grid = document.getElementById('examsGrid');
+  if (!grid) return;
+  const canManage = !!adminToken && (userRole === 'admin' || userRole === 'leader');
+  const sorted = [...examsData].sort((a,b) => String(a.date||'').localeCompare(String(b.date||'')));
+  if (!sorted.length) {
+    grid.innerHTML = '<div class="loading-state" style="color:var(--text-muted);">لا توجد امتحانات مسجلة حالياً</div>';
+    evaluateUrgency();
+    return;
+  }
+  grid.innerHTML = sorted.map((ex, i) => {
+    const d = daysUntil(ex.date);
+    const isUrgent = (d !== null && d >= 0 && d <= 3) || ex.priority === 'عاجل';
+    const dText = d === null ? 'غير محدد' : (d < 0 ? 'انتهى' : (d === 0 ? 'اليوم' : `متبقي ${d} يوم`));
+    return `
+      <div class="card schedule ${isUrgent ? 'urgent' : ''}">
+        <span class="countdown-pill ${isUrgent ? 'urgent' : ''}">${isUrgent ? '🚨 ' : '⏳ '}${dText}</span>
+        <div class="card-top">
+          <div class="icon">📝</div>
+          <div>
+            <h3>${escapeHTML(ex.subject)}</h3>
+            <small style="color:var(--text-muted);">${escapeHTML(ex.type)} • ${escapeHTML(ex.date)} • ${escapeHTML(ex.time)}</small>
+          </div>
+        </div>
+        <p style="font-size:.9rem;">المكان: <strong>${escapeHTML(ex.place || 'يُحدد لاحقاً')}</strong></p>
+        ${ex.notes ? `<p style="font-size:.85rem;color:var(--text-muted);">${escapeHTML(ex.notes)}</p>` : ''}
+        ${canManage ? `<button class="btn-delete" onclick="deleteExam(${i})">🗑️ حذف الامتحان</button>` : ''}
+      </div>
+    `;
+  }).join('');
+  evaluateUrgency();
+}
+
+async function addExamAndSave(){
+  if (!adminToken) return showNotification('سجّل دخولك أولاً', 'error');
+  const subject = document.getElementById('examSubject').value.trim();
+  const date = document.getElementById('examDate').value;
+  if (!subject || !date) return showNotification('اكتب المادة والتاريخ', 'error');
+  examsData.push({
+    subject, date,
+    time: document.getElementById('examTime').value.trim(),
+    place: document.getElementById('examPlace').value.trim(),
+    type: document.getElementById('examType').value,
+    priority: document.getElementById('examPriority').value,
+    notes: document.getElementById('examNotes').value.trim(),
+    author: userRole === 'admin' ? 'الأدمن' : 'ليدر الدفعة'
+  });
+  renderExams();
+  const ok = await saveExamsToSheet();
+  if (ok) {
+    ['examSubject','examDate','examTime','examPlace','examNotes'].forEach(id => document.getElementById(id).value = '');
+  }
+}
+
+async function deleteExam(idx){
+  if (!adminToken) return showNotification('سجّل دخولك أولاً', 'error');
+  if (!confirm('حذف هذا الامتحان؟')) return;
+  examsData.splice(idx, 1);
+  renderExams();
+  await saveExamsToSheet();
+}
+
+async function saveExamsToSheet(){
+  updateSyncBadge('loading');
+  try {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'save_exams', token: adminToken, rows: examsData })
+    });
+    const data = await res.json();
+    if (data.ok) {
+      updateSyncBadge('success');
+      showNotification('تم حفظ الامتحانات في الشيت فوراً ✅', 'success');
+      await loadAllData();
+      return true;
+    } else {
+      updateSyncBadge('error');
+      showNotification(data.error || 'فشل الحفظ', 'error');
+      return false;
+    }
+  } catch (err) {
+    updateSyncBadge('error');
+    showNotification('خطأ في الاتصال', 'error');
+    return false;
   }
 }
 
@@ -1051,6 +1266,7 @@ function applyRoleUI(){
   document.getElementById('adminControls').style.display = canEditSchedule ? 'flex' : 'none';
   document.getElementById('saveSchedBtn').style.display = canEditSchedule ? 'inline-flex' : 'none';
   document.getElementById('annManagerPanel').style.display = canManageAnn ? 'block' : 'none';
+  document.getElementById('examManagerPanel').style.display = canManageAnn ? 'block' : 'none';
 
   const passInput = document.getElementById('topPassCode');
   const authBtn = document.getElementById('topAuthBtn');
@@ -1073,7 +1289,7 @@ function applyRoleUI(){
     badge.innerHTML = '<i class="fas fa-pen"></i> وضع التعديل (أدمن)';
   } else if (userRole === 'leader' && loggedIn) {
     badge.className = 'sched-status unlocked';
-    badge.innerHTML = '<i class="fas fa-bullhorn"></i> ليدر الدفعة (إعلانات فقط)';
+    badge.innerHTML = '<i class="fas fa-bullhorn"></i> ليدر الدفعة (إعلانات وامتحانات)';
   } else {
     badge.className = 'sched-status locked';
     badge.innerHTML = '<i class="fas fa-lock"></i> وضع القراءة فقط';
@@ -1081,6 +1297,7 @@ function applyRoleUI(){
 
   renderTable();
   renderAnnouncements();
+  renderExams();
 }
 
 async function handleTopAuth() {
@@ -1106,7 +1323,7 @@ async function handleTopAuth() {
       sessionStorage.setItem('user_role', userRole);
       document.getElementById('topPassCode').value = '';
       applyRoleUI();
-      showNotification(userRole === 'admin' ? 'تم تفعيل وضع التعديل (أدمن) ✅' : 'تم دخول ليدر الدفعة (إعلانات فقط) ✅', 'success');
+      showNotification(userRole === 'admin' ? 'تم تفعيل وضع التعديل (أدمن) ✅' : 'تم دخول ليدر الدفعة ✅', 'success');
     } else {
       showNotification(data.error || 'الرمز السري غير صحيح', 'error');
     }
@@ -1133,6 +1350,7 @@ async function loadAllData(){
     renderResources();
 
     announcementsData = Array.isArray(data.announcements) ? data.announcements : [];
+    examsData = Array.isArray(data.exams) ? data.exams : [];
 
     scheduleData.forEach(d => d.sessions = []);
     (data.schedule || []).forEach(r => {
@@ -1178,6 +1396,7 @@ async function saveToSheet(){
     if (data.ok) {
       showNotification('تم حفظ التعديلات في الشيت بنجاح ✅', 'success');
       updateSyncBadge('success');
+      await loadAllData();
     } else {
       showNotification(data.error || 'فشل الحفظ', 'error');
       updateSyncBadge('error');
@@ -1231,13 +1450,13 @@ function getStatusIcon(status){
   }
 }
 
-/* التشغيل الأولي */
+/* التشغيل الأولي ومزامنة تلقائية */
 loadAllData();
 setInterval(() => {
-  if (!isEditMode && document.getElementById('view-schedule').classList.contains('active')) {
+  if (!isEditMode) {
     loadAllData();
   }
-}, 30000);
+}, 15000);
 </script>
 </body>
 </html>
